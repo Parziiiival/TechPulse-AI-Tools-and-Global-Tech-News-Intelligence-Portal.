@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tool.name }} (CBV) - TechPulse{% endblock %}
+
+{% block content %}
+<div class="tool-detail">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-2">{{ tool.name }}</h1>
+            <p class="text-muted">By {{ tool.company }} (Class-Based View)</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5><strong>Category:</strong> {{ tool.get_category_display }}</h5>
+                    <h5><strong>Price:</strong> <span class="text-success">{{ tool.price }}</span></h5>
+                    <h5><strong>Rating:</strong> <span class="text-warning">★ {{ tool.rating }}/5</span></h5>
+                    
+                    <hr>
+                    
+                    <h4>About</h4>
+                    <p>{{ tool.description }}</p>
+                    
+                    {% if tool.website %}
+                        <a href="{{ tool.website }}" target="_blank" class="btn btn-primary btn-lg">
+                            Visit Official Website
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if related_news %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">📰 Related News Articles</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for article in related_news %}
+                            <div class="mb-3 pb-3 border-bottom">
+                                <h6>
+                                    <a href="{% url 'news:news_detail_cbv' article.pk %}">{{ article.title }}</a>
+                                </h6>
+                                <p class="text-muted small">{{ article.published_at|date:"F d, Y" }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'tools:tool_list_cbv' %}" class="btn btn-outline-secondary w-100">
+                ← Back to Tools
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Tools - TechPulse{% endblock %}
+
+{% block content %}
+<div class="tools-section">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-3">🛠️ AI Tools Directory</h1>
+            <p class="text-muted">Discover the latest and greatest AI tools</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'tools:create_tool' %}" class="btn btn-primary">+ Add Tool</a>
+        </div>
+    </div>
+
+    <!-- Search and Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="q" class="form-control" placeholder="Search tools..." 
+                           value="{{ query }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for category_key, category_name in categories %}
+                            <option value="{{ category_key }}" 
+                                    {% if selected_category == category_key %}selected{% endif %}>
+                                {{ category_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-primary w-100">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tools Grid -->
+    {% if tools %}
+        <div class="row">
+            {% for tool in tools %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 tool-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">{{ tool.name }}</h5>
+                                {% if tool.is_trending %}
+                                    <span class="badge bg-danger">Trending</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted">{{ tool.company }}</p>
+                            <p class="text-muted small">
+                                <span class="badge bg-info">{{ tool.get_category_display }}</span>
+                            </p>
+                            <p class="card-text">{{ tool.description|truncatewords:20 }}</p>
+                            
+                            <div class="tool-meta mb-3">
+                                {% if tool.rating %}
+                                    <small class="text-warning">★ {{ tool.rating }}/5</small>
+                                {% endif %}
+                                {% if tool.price %}
+                                    <div class="text-success fw-bold">{{ tool.price }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <a href="{% url 'tools:tool_detail' tool.pk %}" class="btn btn-sm btn-primary">
+                                View Details
+                            </a>
+                            {% if tool.website %}
+                                <a href="{{ tool.website }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                    Visit Site
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <h5>No tools found</h5>
+            <p>Try adjusting your search or filters.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
